@@ -1,5 +1,9 @@
+from storage import load_data, save_data
+from finance import add_income, add_expense, calculate_balance 
 
-transactions = []
+
+transactions = load_data()
+
 while True:
     print("\n<===== Finance Tracker =====>\n")
     print("1. Add Income")
@@ -36,9 +40,11 @@ while True:
                 "desc" : desc
             }
             
-            transactions.append(transaction)
+            add_income(transactions, amount, desc)
+            save_data(transactions)
             
             print("\nIncome Added Successfully!")
+            input("\nPress Enter to continue...")
             break
     
     elif choice == 2:
@@ -62,9 +68,11 @@ while True:
                 "desc" : desc
             }
 
-            transactions.append(transaction)
+            add_expense(transactions, amount, desc)
+            save_data(transactions)
 
             print("\nExpense Added Successfully!")
+            input("\nPress Enter to continue...")
             break
 
     elif choice == 3:
@@ -74,33 +82,43 @@ while True:
             print("No Transactions Found!")
 
         else:
+            print("-" * 40)
             for t in transactions:
                 print(f"{t['type']:<8} | ₹{t['amount']:^10} | {t['desc']}")
+            print("-" * 40)
+
+            input("\nPress Enter to continue...")
 
     elif choice == 4:
         print("\n===== Balance =====\n")
 
         if not transactions:
             print("No Transactions Found!")
+            input("\nPress Enter to continue...")
         else:
-            income = 0
-            expense = 0
+            income, expense, balance = calculate_balance(transactions)
 
-            for t in transactions:
-                if t["type"] == "Income":
-                    income += t["amount"]
-                else:
-                    expense += t["amount"]
+            if balance < 0:
+                print("\n" + "!"*70)
+                print(f"⚠️  ALERT: You have overspent! Your current balance is -₹{abs(balance):,.2f}")
+                print("!"*70)
 
-            balance = income - expense
+            income_val = f"₹{income:,.2f}"
+            expense_val = f"₹{expense:,.2f}"
+            balance_val = f"₹{balance:,.2f}"
 
-        print("----------------------------------")
-        print(f"Total Income: ₹{income:.2f}")
-        print("----------------------------------")
-        print(f"Total Expense: ₹{expense:.2f}")
-        print("----------------------------------")
-        print(f"Remaining Balance: ₹{balance:.2f}")
-        print("----------------------------------")
+            print("\n" + "="*35)
+            print(f"{'FINANCIAL SUMMARY':^35}")
+            print("="*35)
+
+            print(f" Total Income   : {income_val:>17}")
+            print(f" Total Expenses : {expense_val:>17}")
+            print("-" * 35)
+            print(f" CURRENT BALANCE: {balance_val:>17}")
+
+            print("="*35)
+
+            input("\nPress Enter to continue...")
         
     elif choice == 5:
         print("\nExiting...")
